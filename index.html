@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive, noimageindex, noai, noimageai">
+  <title>Anna Kießlich-Köcher | Product Designer</title>
+  <meta name="description" content="Portfolio of Anna Kießlich-Köcher, Product Designer and Communication Designer. / Portfolio von Anna Kießlich-Köcher, Product Designerin und Kommunikationsdesignerin.">
+  <link rel="canonical" href="https://www.annakk.de/">
+  <link rel="alternate" hreflang="de" href="https://www.annakk.de/de/">
+  <link rel="alternate" hreflang="en" href="https://www.annakk.de/en/">
+  <link rel="alternate" hreflang="x-default" href="https://www.annakk.de/">
+  <link rel="icon" type="image/png" sizes="180x180" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/favicon.png">
+  <link rel="stylesheet" href="css/styles.css">
+  <script>
+    // Send visitors to their language: saved choice, then browser language, otherwise English.
+    (function () {
+      var lang = 'en';
+      try {
+        var saved = localStorage.getItem('lang');
+        if (saved === 'de' || saved === 'en') {
+          lang = saved;
+        } else {
+          var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'];
+          for (var i = 0; i < langs.length; i++) {
+            var l = String(langs[i]).slice(0, 2).toLowerCase();
+            if (l === 'de' || l === 'en') { lang = l; break; }
+          }
+        }
+      } catch (e) { /* use English */ }
+      window.location.replace(lang + '/');
+    })();
+  </script>
+</head>
+<body>
+  <div class="page">
+    <main class="legal">
+      <h1>Anna Kießlich-Köcher</h1>
+      <p class="lead">Portfolio · Product Design</p>
+      <p class="lead">
+        <a href="en/" lang="en" hreflang="en">English</a><br>
+        <a href="de/" lang="de" hreflang="de">Deutsch</a>
+      </p>
+    </main>
+  </div>
+</body>
+</html>

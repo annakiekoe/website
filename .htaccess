@@ -1,0 +1,85 @@
+# .htaccess fuer Apache-Webserver (z. B. Strato)
+# Kommentare beginnen mit #. Jeder Block steht in <IfModule>, damit ein
+# fehlendes Servermodul nicht die ganze Seite lahmlegt.
+
+# --- Startdatei und Zeichensatz -------------------------------------------
+DirectoryIndex index.html
+AddDefaultCharset UTF-8
+
+# --- Dateitypen, die der Server kennen soll -------------------------------
+<IfModule mod_mime.c>
+  AddType image/webp .webp
+  AddType font/ttf .ttf
+  AddType font/woff2 .woff2
+</IfModule>
+
+# --- Komprimierung (kleinere Dateien, schnellere Seite) -------------------
+# Bilder (webp, png) sind schon komprimiert und stehen deshalb nicht in der Liste.
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml
+  AddOutputFilterByType DEFLATE application/javascript text/javascript application/json
+  AddOutputFilterByType DEFLATE image/svg+xml font/ttf application/x-font-ttf
+</IfModule>
+
+# --- Browser-Caching ------------------------------------------------------
+# HTML wird immer neu geholt, damit Textaenderungen sofort sichtbar sind.
+# CSS und JS eine Woche, Bilder, Schriften und PDFs einen Monat.
+# Wichtig: Wenn du eine Datei mit gleichem Namen austauschst, sehen Besucher:innen
+# bis zu so lange noch die alte Version. Bei Bildern am besten einen neuen Namen vergeben.
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresDefault "access plus 1 week"
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType text/css "access plus 1 week"
+  ExpiresByType application/javascript "access plus 1 week"
+  ExpiresByType text/javascript "access plus 1 week"
+  ExpiresByType image/webp "access plus 1 month"
+  ExpiresByType image/png "access plus 1 month"
+  ExpiresByType image/svg+xml "access plus 1 month"
+  ExpiresByType font/ttf "access plus 1 month"
+  ExpiresByType application/pdf "access plus 1 month"
+</IfModule>
+
+# --- Kleine Sicherheits-Header --------------------------------------------
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+  # PDFs (Lebenslauf) im Browser anzeigen statt direkt herunterzuladen
+  <FilesMatch "\.pdf$">
+    Header set Content-Disposition "inline"
+  </FilesMatch>
+  # Seite vorerst nicht in Suchmaschinen und nicht fuer KI-Training (gilt auch fuer PDFs und Bilder).
+  # Zum Freischalten diese Zeile loeschen (siehe veroeffentlichen.md).
+  Header set X-Robots-Tag "noindex, nofollow, noarchive, noimageindex, noai, noimageai"
+</IfModule>
+
+# --- Adressen: https, www und ohne .html ----------------------------------
+# Ziel: Jede Seite hat genau eine Adresse, z. B.
+#   https://www.annakk.de/            Startseite (Sprachwahl)
+#   https://www.annakk.de/de/         deutsche Startseite
+#   https://www.annakk.de/de/case-study
+# Die https-Weiterleitung greift erst, wenn im Kundenlogin ein SSL-Zertifikat aktiv ist
+# (siehe veroeffentlichen.md).
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # 1. annakk.de (ohne www) und http -> https://www.annakk.de
+  RewriteCond %{HTTP_HOST} ^annakk\.de$ [NC]
+  RewriteRule ^ https://www.annakk.de%{REQUEST_URI} [L,R=301]
+
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # 2. Alte Adressen mit .html dauerhaft auf die saubere Adresse leiten
+  #    /de/index.html -> /de/    und    /de/case-study.html -> /de/case-study
+  RewriteCond %{THE_REQUEST} ^[A-Z]{3,}\s/(.*/)?index\.html[\s?] [NC]
+  RewriteRule ^ /%1 [R=301,L]
+  RewriteCond %{THE_REQUEST} ^[A-Z]{3,}\s/([^\s?]+)\.html[\s?] [NC]
+  RewriteRule ^ /%1 [R=301,L]
+
+  # 3. Saubere Adresse intern auf die .html-Datei abbilden (Besucher:innen sehen davon nichts)
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_FILENAME}\.html -f
+  RewriteRule ^(.+)$ $1.html [L]
+</IfModule>
