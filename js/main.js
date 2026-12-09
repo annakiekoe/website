@@ -28,6 +28,15 @@ try { localStorage.setItem('lang', LANG); } catch { /* storage not available */ 
   window.addEventListener('load', fit);
 })();
 
+// Navigation links on the same page jump straight to the section (all other anchors keep the smooth scrolling from the CSS)
+document.querySelectorAll('.nav__links a[href^="#"]').forEach((a) => {
+  a.addEventListener('click', () => {
+    const root = document.documentElement;
+    root.classList.add('jump');
+    setTimeout(() => root.classList.remove('jump'), 100);
+  });
+});
+
 // Burger menu
 (function () {
   const nav = document.querySelector('.nav');

@@ -17,6 +17,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+html.jump { scroll-behavior: auto; } /* set by js/main.js while a nav link is clicked: jump instead of scrolling */
 body {
   margin: 0;
   font-family: var(--font-body);
