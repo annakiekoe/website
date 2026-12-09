@@ -87,11 +87,13 @@ try { localStorage.setItem('lang', LANG); } catch { /* storage not available */ 
     const texts = track.querySelectorAll('.tl-card__text');
     const num = function (el, prop) { return parseFloat(getComputedStyle(el)[prop]) || 0; };
     const availW = document.documentElement.clientWidth - 2 * num(timeline, 'paddingLeft');
+    const cardExtra = num(card, 'paddingTop') + num(card, 'paddingBottom') + num(card, 'borderTopWidth') + num(card, 'borderBottomWidth');
+    story.style.removeProperty('--card-h');
     const chrome = num(pin, 'paddingTop') + num(pin, 'paddingBottom')
       + intro.offsetHeight + num(intro, 'marginBottom')
       + num(timeline, 'paddingBottom')
       + head.offsetHeight + num(head, 'marginBottom')
-      + num(card, 'paddingTop') + num(card, 'paddingBottom') + num(card, 'borderTopWidth') + num(card, 'borderBottomWidth');
+      + cardExtra;
     const availH = pin.clientHeight - chrome;
     const MAX = 418, MIN = 300, FIXED = 76; // FIXED: gap image/text (24) + card padding and border (52)
     const sizes = [];
@@ -108,7 +110,11 @@ try { localStorage.setItem('lang', LANG); } catch { /* storage not available */ 
         story.style.setProperty('--txt', txt + 'px');
         let textH = 0;
         texts.forEach(function (t) { textH = Math.max(textH, t.offsetHeight); });
-        if (Math.max(img, textH) <= availH) return true;
+        if (Math.max(img, textH) <= availH) {
+          // every card gets the height of the tallest one (content + card padding and border)
+          story.style.setProperty('--card-h', (Math.max(img, textH) + cardExtra) + 'px');
+          return true;
+        }
         if (txt === room) break;
       }
     }
@@ -152,7 +158,7 @@ try { localStorage.setItem('lang', LANG); } catch { /* storage not available */ 
     pin = null;
     story.classList.remove('is-pinned');
     story.style.height = '';
-    ['--vw', '--img', '--txt'].forEach(function (v) { story.style.removeProperty(v); });
+    ['--vw', '--img', '--txt', '--card-h'].forEach(function (v) { story.style.removeProperty(v); });
     track.style.transform = '';
   }
 

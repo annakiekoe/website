@@ -179,6 +179,7 @@ main:focus { outline: none; }
 .story.is-pinned .tl-item { width: calc(var(--img, 418px) + var(--txt, 418px) + 76px); }
 .story.is-pinned .tl-card__img { flex: none; width: var(--img, 418px); height: var(--img, 418px); aspect-ratio: auto; }
 .story.is-pinned .tl-card__text { flex: 0 0 var(--txt, 418px); }
+.story.is-pinned .tl-card { min-height: var(--card-h, 0px); } /* all cards as tall as the tallest one */
 .tl-item { width: 912px; margin-right: 127px; flex-shrink: 0; }
 .tl-item--last { margin-right: 0; }
 .tl-head { display: flex; align-items: center; gap: 8px; height: 24px; margin-bottom: 32px; }
