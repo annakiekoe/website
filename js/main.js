@@ -77,10 +77,48 @@ try { localStorage.setItem('lang', LANG); } catch { /* storage not available */ 
     track.style.transform = 'translate3d(' + (-progress * maxShift).toFixed(1) + 'px,0,0)';
   }
 
+  // Picks the largest image size (418px down to 300px) for which heading, intro and cards
+  // fit on the screen at once. Returns false if even 300px does not fit.
+  function fit() {
+    const intro = pin.querySelector('.story__intro');
+    const item = track.querySelector('.tl-item');
+    const head = item.querySelector('.tl-head');
+    const card = item.querySelector('.tl-card');
+    const texts = track.querySelectorAll('.tl-card__text');
+    const num = function (el, prop) { return parseFloat(getComputedStyle(el)[prop]) || 0; };
+    const availW = document.documentElement.clientWidth - 2 * num(timeline, 'paddingLeft');
+    const chrome = num(pin, 'paddingTop') + num(pin, 'paddingBottom')
+      + intro.offsetHeight + num(intro, 'marginBottom')
+      + num(timeline, 'paddingBottom')
+      + head.offsetHeight + num(head, 'marginBottom')
+      + num(card, 'paddingTop') + num(card, 'paddingBottom') + num(card, 'borderTopWidth') + num(card, 'borderBottomWidth');
+    const availH = pin.clientHeight - chrome;
+    const MAX = 418, MIN = 300, FIXED = 76; // FIXED: gap image/text (24) + card padding and border (52)
+    const sizes = [];
+    for (let s = MAX; s > MIN; s -= 6) sizes.push(s);
+    sizes.push(MIN);
+    for (let i = 0; i < sizes.length; i++) {
+      const img = sizes[i];
+      const room = availW - img - FIXED;
+      const widths = [418, 500, 600];
+      for (let j = 0; j < widths.length; j++) {
+        const txt = Math.min(widths[j], room);
+        if (txt < 260) break;
+        story.style.setProperty('--img', img + 'px');
+        story.style.setProperty('--txt', txt + 'px');
+        let textH = 0;
+        texts.forEach(function (t) { textH = Math.max(textH, t.offsetHeight); });
+        if (Math.max(img, textH) <= availH) return true;
+        if (txt === room) break;
+      }
+    }
+    return false;
+  }
+
   function measure() {
-    if (!pin) return;
     story.style.height = '';
     story.style.setProperty('--vw', document.documentElement.clientWidth + 'px');
+    if (!fit()) return false;
     // end of travel: last card's right gap equals the first card's left gap
     const padLeft = parseFloat(getComputedStyle(timeline).paddingLeft) || 0;
     maxShift = Math.max(track.scrollWidth + padLeft - timeline.clientWidth, 0);
@@ -89,6 +127,7 @@ try { localStorage.setItem('lang', LANG); } catch { /* storage not available */ 
     const holdEnd = Math.round(window.innerHeight * 0.5);
     story.style.height = (pin.offsetHeight + holdStart + maxShift + holdEnd) + 'px';
     update();
+    return true;
   }
 
   function onScroll() {
@@ -103,28 +142,35 @@ try { localStorage.setItem('lang', LANG); } catch { /* storage not available */ 
     story.appendChild(pin);
     story.classList.add('is-pinned');
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', measure);
-    window.addEventListener('load', measure);
-    document.fonts && document.fonts.ready.then(measure);
-    measure();
   }
 
   function disable() {
     if (!pin) return;
     window.removeEventListener('scroll', onScroll);
-    window.removeEventListener('resize', measure);
-    window.removeEventListener('load', measure);
     while (pin.firstChild) story.insertBefore(pin.firstChild, pin);
     pin.remove();
     pin = null;
     story.classList.remove('is-pinned');
     story.style.height = '';
-    story.style.removeProperty('--vw');
+    ['--vw', '--img', '--txt'].forEach(function (v) { story.style.removeProperty(v); });
     track.style.transform = '';
   }
 
-  function sync() { mq.matches ? enable() : disable(); }
+  // Horizontal and pinned if the screen is big enough, otherwise the vertical (mobile) layout
+  function sync() {
+    story.classList.remove('is-stacked');
+    if (!mq.matches) { disable(); return; }
+    enable();
+    if (!measure()) { disable(); story.classList.add('is-stacked'); }
+  }
+
+  let raf = 0;
+  function onResize() { if (!raf) raf = requestAnimationFrame(function () { raf = 0; sync(); }); }
+
   mq.addEventListener('change', sync);
+  window.addEventListener('resize', onResize);
+  window.addEventListener('load', sync);
+  document.fonts && document.fonts.ready.then(sync);
   sync();
 })();
 
