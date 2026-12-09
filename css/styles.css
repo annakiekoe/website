@@ -1,7 +1,7 @@
 /* Schriften lokal (media/fonts/), keine Verbindung zu fremden Servern */
-@font-face { font-family: "Boldonse"; src: url("../media/fonts/boldonse-regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: "Cabin"; src: url("../media/fonts/cabin-regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: "Cabin"; src: url("../media/fonts/cabin-bold.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Boldonse"; src: url("../assets/fonts/boldonse-regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Cabin"; src: url("../assets/fonts/cabin-regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Cabin"; src: url("../assets/fonts/cabin-bold.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
 
 :root {
   --dark: #122117;
