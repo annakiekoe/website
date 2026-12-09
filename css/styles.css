@@ -5,7 +5,8 @@
 
 :root {
   --dark: #122117;
-  --light: #f4f3e8;
+  /*--light: #f4f3e8;*/
+  --light: #fafae0;
   --white: #ffffff;
   --green-20: #d0dcd4;
   --green-80: #294c34;
