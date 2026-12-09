@@ -180,6 +180,46 @@ try { localStorage.setItem('lang', LANG); } catch { /* storage not available */ 
   sync();
 })();
 
+// Project cards side by side: each whole project (pin, card, 32px gap above and below) fits on screen,
+// the image shrinks down to 350px if needed, and all cards get the height of the tallest one
+(function () {
+  const cards = document.querySelectorAll('.project__card');
+  if (!cards.length) return;
+  const mq = window.matchMedia('(min-width: 1101px)');
+  const root = document.documentElement;
+  const GAP = 32, MIN_IMG = 350;
+  let raf = 0;
+
+  function reset() {
+    root.style.removeProperty('--pimg');
+    root.style.removeProperty('--project-h');
+  }
+
+  function layout() {
+    raf = 0;
+    reset();
+    if (!mq.matches) return;
+    const num = function (el, prop) { return parseFloat(getComputedStyle(el)[prop]) || 0; };
+    const card = cards[0];
+    const pin = card.parentElement.querySelector('.project__pin');
+    const pinNet = pin ? pin.offsetHeight + num(pin, 'marginBottom') : 0;
+    const cardExtra = num(card, 'paddingTop') + num(card, 'paddingBottom') + num(card, 'borderTopWidth') + num(card, 'borderBottomWidth');
+    const avail = window.innerHeight - 2 * GAP - pinNet - cardExtra;
+    root.style.setProperty('--pimg', Math.max(MIN_IMG, Math.floor(avail)) + 'px');
+    let tallest = 0;
+    cards.forEach(function (c) { tallest = Math.max(tallest, c.offsetHeight); });
+    root.style.setProperty('--project-h', tallest + 'px');
+  }
+
+  function schedule() { if (!raf) raf = requestAnimationFrame(layout); }
+
+  mq.addEventListener('change', schedule);
+  window.addEventListener('resize', schedule);
+  window.addEventListener('load', schedule);
+  document.fonts && document.fonts.ready.then(schedule);
+  layout();
+})();
+
 // Hero photos sway briefly (once, under 3s) when hovered
 (function () {
   const pairs = [
